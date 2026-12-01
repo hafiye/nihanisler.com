@@ -1,0 +1,23 @@
+# Siteye (GitHub'a) GİTMEMESİ gerekenler
+
+# Madawaska: masaüstü lisansı web'de dağıtmaya izin vermiyor. ASLA yüklenmemeli.
+_fonts-inbox/
+
+# Kullanılmayan font (deneme sayfasından kaldı)
+fonts/Ango*
+
+# Orijinal, büyük fotoğraflar (sitede assets/about altındaki küçültülmüş kopyalar kullanılıyor)
+IMG_*.JPG
+IMG_*.jpg
+*.HEIC
+*.heic
+
+# Eski deneme sayfaları ve araçlar
+doku-calismasi.html
+font-denemesi.html
+tools/
+
+# Sistem dosyaları
+Thumbs.db
+desktop.ini
+.DS_Store

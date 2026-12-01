@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Geçici sekme ikonu: pembe d20 yüzü ve kömür N. Nian'ın logosu gelince değişecek. -->
+  <polygon points="32,3 62,59 2,59" fill="#FF8AAE" stroke="#F4A3BF" stroke-width="2" stroke-linejoin="round"/>
+  <text x="32" y="52" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" fill="#403D44">N</text>
+</svg>
