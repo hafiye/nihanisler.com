@@ -429,6 +429,16 @@
   .credits li { display: flex; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 12px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
   .credits b { font-family: var(--f-head); font-weight: 600; }
   .credits span { color: var(--ink-dim); font-size: 14.5px; }
+  .talks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-width: 620px; }
+  .talks li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 2px 14px; padding: 12px 16px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+  .talks .yr { font-family: var(--f-head); color: var(--pembe); font-size: 14px; padding-top: 2px; }
+  .talks .kind { display: block; font-size: 12.5px; color: var(--pembe); opacity: .85; margin-bottom: 2px; }
+  .talks b { display: block; font-family: var(--f-head); font-weight: 600; }
+  .talks .where { display: block; color: var(--ink-dim); font-size: 14.5px; }
+  .awards { list-style: none; padding: 0; margin: 2px 0 0; display: grid; gap: 6px; }
+  .awards li { position: relative; padding-left: 22px; font-size: 14.5px; color: var(--ink-dim); }
+  .awards li::before { content: '✦'; position: absolute; left: 0; color: var(--pembe); }
+  .awards b { color: var(--ink); font-weight: 600; }
 
   .facts {
     margin-top: 56px; padding: 30px clamp(18px, 3vw, 36px); border-radius: 26px;
@@ -494,7 +504,7 @@
   <div class="greeting">
     <h1 class="hero-title" data-lang-only="tr"><span class="sr-only">Merhaba, ben Nian.</span><img src="assets/hero/merhaba.svg" alt=""><img src="assets/hero/ben.svg" alt=""><img src="assets/hero/nian.svg" alt=""></h1>
     <h1 class="hero-title" data-lang-only="en" hidden><span class="sr-only">Hi, I’m Nian.</span><img src="assets/hero/hi.svg" alt=""><img src="assets/hero/im.svg" alt=""><img src="assets/hero/nian.svg" alt=""></h1>
-    <p data-en="I make games, draw and write. Tilt the die and pick a face.">Oyun yapıyorum, çiziyorum, yazıyorum. Zarı çevir, bir yüz seç.</p>
+    <p data-en="I make games and other stuff. Tilt the die and pick a face.">Oyun yapıyorum. Ve başka şeyler. Zarı çevir, bir yüz seç.</p>
   </div>
 
   <div class="stage">
@@ -807,7 +817,6 @@ const PAGES = {
 };
 const ORDER = ['games', 'art', 'writing', 'about'];
 const UI = {
-  hint: { tr: 'Fareyle zarı hafifçe çevir, bir yüze tıkla', en: 'Tilt the die with your mouse, click a face' },
   nav: { tr: 'Sayfalar', en: 'Pages' },
   contact: { tr: 'İletişim', en: 'Contact' },
   contactSoon: { tr: 'e-posta · sosyal linkler (yakında)', en: 'email · social links (coming soon)' },
@@ -910,6 +919,10 @@ const GAMES = [
     status: { tr: 'Çıktı · 2025', en: 'Out now · 2025' },
     platforms: 'Windows · macOS · PlayStation · Xbox · Switch',
     credit: { tr: 'Ubik Studios · Creative Director', en: 'Ubik Studios · Creative Director' },
+    awards: [
+      ['Kristal Piksel 2025', { tr: 'En İyi Hikâye Anlatımı, En İyi Ses Tasarımı, En İyi Orijinal Müzik', en: 'Best Storytelling, Best Sound Design, Best Original Soundtrack' }],
+      ["WN Dev Contest Istanbul '24", { tr: 'En İyi Hikâye Anlatımı', en: 'Best Storytelling' }],
+    ],
     text: {
       tr: 'Hepimizin yaşadığı küçük ama önemli mücadeleler üzerine, elle canlandırılmış, içten bir anlatı oyunu. Hikâyeye bağlı bulmacaları çöz, kırılgan anıları yeniden yaşa ve tahmin ettiğinden daha tanıdık gelebilecek, içe dönük bir yolculuğa çık.',
       en: 'A heartfelt, hand-animated narrative game about the small yet significant struggles we all face. Solve story-driven puzzles, relive fragile memories, and discover an introspective journey that may feel more familiar than you expect.',
@@ -925,6 +938,9 @@ const GAMES = [
     status: { tr: 'Çıktı · 2022', en: 'Out now · 2022' },
     platforms: 'Windows',
     credit: { tr: 'Stratera Games · Creative Director', en: 'Stratera Games · Creative Director' },
+    awards: [
+      ['Kristal Piksel 2024', { tr: 'En İyi Görsel Sanat', en: 'Best Visual Art' }],
+    ],
     text: {
       tr: 'Tarihî göndermeler ve mistisizmle dolu, zengin hikâyeli bir araştırma-bulmaca oyunu. Aynı ruhun önceki enkarnasyonlarının bıraktığı ipuçlarını odada ara, bulmacaları çöz ve gizemi aydınlat.',
       en: 'An investigative puzzle game with rich storytelling, full of historical references and mysticism. Search the room for clues left by the previous reincarnations of a single soul, solve the puzzles and unravel the mystery.',
@@ -1142,6 +1158,7 @@ function gamesHTML() {
           <h2>${esc(g.name)}</h2>
           <div class="credit">${T(g.credit)}</div>
           <p>${T(g.text)}</p>
+          ${g.awards ? `<ul class="awards">${g.awards.map(([a, c]) => `<li><b>${a}</b> · ${T(c)}</li>`).join('')}</ul>` : ''}
           ${g.quote ? `<blockquote class="game-quote">${T(g.quote)}</blockquote>` : ''}
           ${g.shots.length ? `<div class="shots">${g.shots.map(([file, alt], si) => `<button data-game="${gi}" data-shot="${si}" aria-label="${esc(T(alt))}"><img src="assets/games/${g.slug}/${file}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
         </div>
@@ -1225,6 +1242,22 @@ function aboutHTML() {
     ['Leila', { tr: 'Creative Director · Ubik Studios', en: 'Creative Director · Ubik Studios' }],
     ['Havsala: Into the Soul Palace', { tr: 'Creative Director · Stratera Games', en: 'Creative Director · Stratera Games' }],
   ];
+  // [yıl, tür, başlık, nerede]  (yeni bir konuşma eklemek için en üste bir satır ekle)
+  const talks = [
+    ['2026', { tr: 'Moderatör', en: 'Moderator' }, '“Beyond the Build: What Does It Really Take to Make a Game?”', { tr: 'Games for Change, panel', en: 'Games for Change, panel' }],
+    ['2026', { tr: 'Jüri', en: 'Jury' }, 'Kristal Piksel', { tr: 'Jüri üyesi', en: 'Jury member' }],
+    ['2025–26', { tr: 'Atölye', en: 'Workshop' }, '“From Idea to Game: Narrative Design in Games”', { tr: 'Global Game Jam, 2025 ve 2026', en: 'Global Game Jam, 2025 and 2026' }],
+    ['2025', { tr: 'Konuşma', en: 'Talk' }, '“Why Do We Need Women’s Stories?”', { tr: 'Games for Change', en: 'Games for Change' }],
+    ['2025', { tr: 'Panel konuğu', en: 'Panelist' }, '“Narrative-Driven PC Games – The Resurgence of Storytelling”', { tr: 'Mobidictum', en: 'Mobidictum' }],
+    ['2024', { tr: 'Konuşma', en: 'Talk' }, { tr: '“Oyun Geliştiricinin İtirafları”', en: '“Oyun Geliştiricinin İtirafları” (Confessions of a Game Developer)' }, { tr: 'Zone Talks 2.0, Ubik Studios ekibiyle Leila üzerine', en: 'Zone Talks 2.0, on Leila with the Ubik Studios team' }],
+    ['', { tr: 'Konuşmalar', en: 'Talks' }, { tr: 'Üniversite etkinlikleri', en: 'University events' }, { tr: 'Galatasaray Üniversitesi, İTÜ, İstanbul Bilgi Üniversitesi, Bahçeşehir Üniversitesi, ODTÜ', en: 'Galatasaray University, ITU, Istanbul Bilgi University, Bahçeşehir University, METU' }],
+  ];
+  const teaching = [
+    ['2024–25', 'Game Design Practices', { tr: 'Bahçeşehir Üniversitesi', en: 'Bahçeşehir University' }],
+    ['2022–23', 'Narration & Script Writing for Games', { tr: 'Beykoz Üniversitesi', en: 'Beykoz University' }],
+  ];
+  const tx = v => (typeof v === 'string' ? v : T(v));
+  const talkLi = (yr, kind, title, where) => `<li><span class="yr">${yr}</span><div>${kind ? `<span class="kind">${tx(kind)}</span>` : ''}<b>${tx(title)}</b><span class="where">${tx(where)}</span></div></li>`;
   return pageHead('about') + `
     <div class="about-grid">
       <div class="portrait"><img src="assets/about/portrait.jpg" alt="Nian"></div>
@@ -1233,8 +1266,11 @@ function aboutHTML() {
         <p>${T({ tr: 'Oyun yapmadığım zamanlarda da sanatın içinde olabildiğince yer almaya çalışıyorum: hem sanatın ve edebiyatın hevesli bir tüketicisiyim, hem de elimden geldiğince amatör bir üreticisi.', en: "Also, when I'm not making games, I try to get involved with arts as much as possible, both as an eager consumer of art and literature and, whenever I can, as an amateur maker." })}</p>
         <h2>${T({ tr: 'Oyunlar', en: 'Games' })}</h2>
         <ul class="credits">${credits.map(([n, r]) => `<li><b>${n}</b><span>${T(r)}</span></li>`).join('')}</ul>
-        <h2>${T({ tr: 'Bana ulaş', en: 'Get in touch' })}</h2>
-        <p>${T({ tr: 'Bana yazmaktan çekinme &lt;3', en: 'Feel free to contact me &lt;3' })}</p>
+        <h2>${T({ tr: 'Konuşmalar, Atölyeler &amp; Jüriler', en: 'Talks, Workshops &amp; Juries' })}</h2>
+        <ul class="talks">${talks.map(t => talkLi(...t)).join('')}</ul>
+        <h2>${T({ tr: 'Dersler', en: 'Teaching' })}</h2>
+        <ul class="talks">${teaching.map(([yr, c, u]) => talkLi(yr, null, c, u)).join('')}</ul>
+        <h2>${T({ tr: 'Bana yazmaktan çekinme &lt;3', en: 'Feel free to contact me &lt;3' })}</h2>
         <div class="contact-links">${contactLinks()}</div>
       </div>
     </div>
@@ -1251,7 +1287,7 @@ function aboutHTML() {
 function factHTML() {
   const n = state.fact;
   const btn = `<button class="btn" data-roll>${T(n ? { tr: 'Tekrar at', en: 'Roll again' } : { tr: 'Zarı at', en: 'Roll the die' })}</button>`;
-  if (!n) return `<div class="fact-num">d20</div><p class="fact-text">${T({ tr: 'Hadi bakalım, şansını dene.', en: 'Go on, try your luck.' })}</p>${btn}`;
+  if (!n) return btn; // ilk hâlde sadece düğme
   const label = n === 20 ? 'Natural 20!' : n === 1 ? 'Natural 1…' : `${T({ tr: 'Gelen', en: 'You rolled' })} ${n}`;
   return `<div class="fact-num">${label}</div><p class="fact-text">${T(factFor(n))}</p>${btn}`;
 }
@@ -1435,7 +1471,7 @@ function setHot(key) {
   mainDie.items.forEach(it => it.el.classList.toggle('hot', !!key && it.page === key));
   textnav.querySelectorAll('a').forEach(a => a.classList.toggle('hot', a.dataset.page === key));
   if (key) { hint.classList.remove('idle'); hint.innerHTML = `${T(PAGES[key].name)} <span class="arrow">→</span>`; }
-  else { hint.classList.add('idle'); hint.textContent = T(UI.hint); }
+  else { hint.classList.add('idle'); hint.textContent = ''; }
 }
 
 // Köşedeki zar: ekrana sabit (position: fixed), ölçekle küçültülür. Geçiş "FLIP" ile canlandırılır:
