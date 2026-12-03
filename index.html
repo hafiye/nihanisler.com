@@ -435,6 +435,8 @@
   .talks .kind { display: block; font-size: 12.5px; color: var(--pembe); opacity: .85; margin-bottom: 2px; }
   .talks b { display: block; font-family: var(--f-head); font-weight: 600; }
   .talks .where { display: block; color: var(--ink-dim); font-size: 14.5px; }
+  .talks a.where { color: var(--pembe); text-decoration: none; width: fit-content; }
+  .talks a.where:hover, .talks a.where:focus-visible { text-decoration: underline; outline: none; }
   .awards { list-style: none; padding: 0; margin: 2px 0 0; display: grid; gap: 6px; }
   .awards li { position: relative; padding-left: 22px; font-size: 14.5px; color: var(--ink-dim); }
   .awards li::before { content: '✦'; position: absolute; left: 0; color: var(--pembe); }
@@ -1246,6 +1248,7 @@ function aboutHTML() {
   const talks = [
     ['2026', { tr: 'Moderatör', en: 'Moderator' }, '“Beyond the Build: What Does It Really Take to Make a Game?”', { tr: 'Games for Change, panel', en: 'Games for Change, panel' }],
     ['2026', { tr: 'Jüri', en: 'Jury' }, 'Kristal Piksel', { tr: 'Jüri üyesi', en: 'Jury member' }],
+    ['2026', { tr: 'Radyo konuğu', en: 'Radio guest' }, '“Hikâye, Sistem ve Oyun Arasında”', { tr: "Can Kantarcı'nın Homo Ludens programı, Apaçık Radyo · dinle ↗", en: 'Homo Ludens with Can Kantarcı, Apaçık Radyo · listen ↗' }, 'https://open.spotify.com/episode/5oxSoLEbdf092B5E7eqkHG'],
     ['2025–26', { tr: 'Atölye', en: 'Workshop' }, '“From Idea to Game: Narrative Design in Games”', { tr: 'Global Game Jam, 2025 ve 2026', en: 'Global Game Jam, 2025 and 2026' }],
     ['2025', { tr: 'Konuşma', en: 'Talk' }, '“Why Do We Need Women’s Stories?”', { tr: 'Games for Change', en: 'Games for Change' }],
     ['2025', { tr: 'Panel konuğu', en: 'Panelist' }, '“Narrative-Driven PC Games – The Resurgence of Storytelling”', { tr: 'Mobidictum', en: 'Mobidictum' }],
@@ -1257,7 +1260,7 @@ function aboutHTML() {
     ['2022–23', 'Narration & Script Writing for Games', { tr: 'Beykoz Üniversitesi', en: 'Beykoz University' }],
   ];
   const tx = v => (typeof v === 'string' ? v : T(v));
-  const talkLi = (yr, kind, title, where) => `<li><span class="yr">${yr}</span><div>${kind ? `<span class="kind">${tx(kind)}</span>` : ''}<b>${tx(title)}</b><span class="where">${tx(where)}</span></div></li>`;
+  const talkLi = (yr, kind, title, where, href) => `<li><span class="yr">${yr}</span><div>${kind ? `<span class="kind">${tx(kind)}</span>` : ''}<b>${tx(title)}</b>${href ? `<a class="where" href="${href}" target="_blank" rel="noopener">${tx(where)}</a>` : `<span class="where">${tx(where)}</span>`}</div></li>`;
   return pageHead('about') + `
     <div class="about-grid">
       <div class="portrait"><img src="assets/about/portrait.jpg" alt="Nian"></div>
