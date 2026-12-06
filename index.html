@@ -166,6 +166,11 @@
   .edges .e-in { stroke: rgba(255, 236, 243, .55); stroke-width: 1.3; }
   .edges .e-sil { stroke: #F4A3BF; stroke-width: 2.4; }
   .face.core { background-image: none; }
+  /* Düz çizim (iPhone/iPad, ya da adreste ?flat): 3D yok, yüzler JS'in verdiği 2B matrisle yerleşir.
+     Her yüz kendi katmanında: hareket ederken yeniden boyanmaz, sadece yeri değişir. */
+  .flat .d20 { transform-style: flat; isolation: isolate; }
+  .flat .face { backface-visibility: visible; -webkit-backface-visibility: visible; will-change: transform; }
+  .flat .face.core { z-index: 1; }
   .face .content {
     position: absolute; display: grid; place-items: center;
     color: var(--die-ink);
@@ -684,7 +689,7 @@ function facePlacement(f, k, seamPx) {
   if (dot(cross(U, V), f.n) < 0) { [B, C] = [C, B]; U = norm(sub(C, B)); V = norm(sub(mul(add(B, C), 0.5), A)); }
   const O = sub(B, mul(V, h));
   const css = `matrix3d(${U[0]},${U[1]},${U[2]},0,${V[0]},${V[1]},${V[2]},0,${f.n[0]},${f.n[1]},${f.n[2]},0,${O[0]},${O[1]},${O[2]},1)`;
-  return { U, V, s, h, css };
+  return { U, V, O, s, h, css };
 }
 // Boyuttan bağımsız: her yüzün içeriği dinlenme hâlinde ekranda dik dursun; o yüzü öne getiren dönüş
 for (const f of faces) {
@@ -705,6 +710,15 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIGHT = norm([-0.45, -0.65, 0.75]);
 const SEAM_PX = 0.35;     // yüzler çok az taşar
 const CORE_SCALE = 0.985; // iç zar: yüzler arası boşluklardan zemin yerine bu görünür
+// Düz çizim: iPhone/iPad'de (Safari) maskeli 3D yüzler yanıp sönüyor ve donuyordu. Orada 3D hesabı JS'te yapılır,
+// her yüz ekrana düz (2B) bir üçgen olarak yerleştirilir, önde-arkada sırası da elle verilir.
+// Bilgisayarda denemek için adresin sonuna ?flat ekle.
+const FLAT = (() => {
+  try {
+    if (/[?&]flat\b/.test(location.search || '')) return true;
+    return typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+  } catch (e) { return false; }
+})();
 const easeOutBack = t => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
 function makeDie(wrapEl, { decorate, boxFrac, perspective }) {
@@ -723,6 +737,7 @@ function makeDie(wrapEl, { decorate, boxFrac, perspective }) {
     return it;
   });
   const die = { items, size: 0, k: 1, base: [1, 0, 0, 0], roll: null };
+  if (FLAT) wrapEl.classList.add('flat');
 
   die.layout = size => {
     die.size = size;
@@ -730,10 +745,11 @@ function makeDie(wrapEl, { decorate, boxFrac, perspective }) {
     wrapEl.style.width = wrapEl.style.height = size + 'px';
     const k = die.k = (size / 2) / CIRCUM * 0.98;
     for (const it of items) {
-      const p = facePlacement(it.f, k, SEAM_PX);
-      it.el.style.width = p.s + 'px'; it.el.style.height = p.h + 'px'; it.el.style.transform = p.css;
-      const c = facePlacement(it.f, k * CORE_SCALE, 1.5);
-      it.core.style.width = c.s + 'px'; it.core.style.height = c.h + 'px'; it.core.style.transform = c.css;
+      const p = it.g = facePlacement(it.f, k, SEAM_PX);
+      it.el.style.width = p.s + 'px'; it.el.style.height = p.h + 'px';
+      const c = it.gc = facePlacement(it.f, k * CORE_SCALE, 1.5);
+      it.core.style.width = c.s + 'px'; it.core.style.height = c.h + 'px';
+      if (!FLAT) { it.el.style.transform = p.css; it.core.style.transform = c.css; }
       const box = p.s * boxFrac(it);
       Object.assign(it.content.style, {
         width: box + 'px', height: box + 'px', fontSize: box + 'px',
@@ -762,7 +778,7 @@ function makeDie(wrapEl, { decorate, boxFrac, perspective }) {
     const sig = M.map(v => v.toFixed(4)).join();
     if (sig === die.sig) return;
     die.sig = sig;
-    root.style.transform = cssMatrix(M);
+    if (FLAT) placeFlat(M); else root.style.transform = cssMatrix(M);
     // Işık 0.005'lik adımlarla: değişmeyen yüz yeniden boyanmaz (göz farkı seçmez)
     const q5 = x => (Math.round(x * 200) / 200).toFixed(3);
     for (const it of items) {
@@ -774,6 +790,34 @@ function makeDie(wrapEl, { decorate, boxFrac, perspective }) {
     }
     drawEdges(M);
   };
+
+  // Düz çizim: yüzün üç köşesini perspektifle ekrana izdüşür, yüz elemanını o üçgene oturtan 2B matrisi yaz.
+  // Arkada kalan yüzler gizlenir; görünenler derinliğe göre sıralanır, iç zar hep altta.
+  const setIf = (el, prop, val, key) => { if (el[key] !== val) { el[key] = val; el.style[prop] = val; } };
+  function placeFlat(M) {
+    const P = perspective, cam = [0, 0, P];
+    const proj = v => { const p = mapply(M, v); const f = P / (P - p[2]); return [p[0] * f, p[1] * f]; };
+    const fit = (el, g) => {
+      const a = proj(add(g.O, mul(g.U, g.s / 2)));
+      const b = proj(add(g.O, mul(g.V, g.h)));
+      const c = proj(add(add(g.O, mul(g.U, g.s)), mul(g.V, g.h)));
+      const X = [(c[0] - b[0]) / g.s, (c[1] - b[1]) / g.s];
+      const O = [a[0] - X[0] * g.s / 2, a[1] - X[1] * g.s / 2];
+      const Y = [(b[0] - O[0]) / g.h, (b[1] - O[1]) / g.h];
+      setIf(el, 'transform', `matrix(${X[0].toFixed(5)},${X[1].toFixed(5)},${Y[0].toFixed(5)},${Y[1].toFixed(5)},${O[0].toFixed(2)},${O[1].toFixed(2)})`, '_tf');
+    };
+    for (const it of items) {
+      const cen = mapply(M, mul(it.f.c, die.k));
+      const vis = dot(mapply(M, it.f.n), sub(cam, cen)) > 0;
+      const v = vis ? 'visible' : 'hidden';
+      setIf(it.el, 'visibility', v, '_vis');
+      setIf(it.core, 'visibility', v, '_vis');
+      if (!vis) continue;
+      fit(it.el, it.g);
+      fit(it.core, it.gc);
+      setIf(it.el, 'zIndex', String(1000 + Math.round(cen[2] * 4)), '_z');
+    }
+  }
 
   // 3B köşeleri perspektifle ekrana izdüşür, görünen kenarları 2B çiz (pürüzsüz kenarlar)
   function drawEdges(M) {
