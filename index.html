@@ -1973,7 +1973,8 @@ if (/^[a-z0-9-]+$/i.test(GOATCOUNTER)) {
   gc.setAttribute('data-goatcounter', `https://${GOATCOUNTER}.goatcounter.com/count`);
   (document.head || document.body).appendChild(gc);
   if (typeof fetch === 'function') {
-    fetch(`https://${GOATCOUNTER}.goatcounter.com/counter/TOTAL.json`)
+    // ?start olmadan TOTAL.json takılı kalıp 0 dönüyordu; başlangıç tarihi verince doğru sayıyı veriyor
+    fetch(`https://${GOATCOUNTER}.goatcounter.com/counter/TOTAL.json?start=2020-01-01`)
       .then(r => (r.ok ? r.json() : null))
       .then(j => { const v = j ? parseInt(String(j.count).replace(/\D/g, ''), 10) : NaN; if (v >= 0) { visitors = v; drawTama(); } })
       .catch(() => {});

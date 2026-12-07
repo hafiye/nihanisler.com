@@ -21,3 +21,6 @@ tools/
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Instagram postu için hazırlanan görseller (siteye gitmez)
+_instagram/
