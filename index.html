@@ -644,6 +644,14 @@
     .face .engr, .face .content svg { filter: none; }
     .game-card { transform: none; transition: none; }
   }
+  /* Aynısı Android telefonlar için (JS dokunmatik cihazda <html>'e .lite ekler) */
+  .lite { --card: rgba(53, 50, 56, .84); }
+  .lite * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .lite .post { background: rgba(36, 33, 39, .92); }
+  .lite .pill-group { background: rgba(53, 50, 56, .7); }
+  .lite .lightbox { background: rgba(28, 25, 30, .96); }
+  .lite .face .engr, .lite .face .content svg { filter: none; }
+  .lite .game-card { transform: none; transition: none; }
 
   @media (prefers-reduced-motion: reduce) {
     .blob { animation: none; }
@@ -863,13 +871,17 @@ const SEAM_PX = 0.35;     // yüzler çok az taşar
 const CORE_SCALE = 0.985; // iç zar: yüzler arası boşluklardan zemin yerine bu görünür
 // Düz çizim: iPhone/iPad'de (Safari) maskeli 3D yüzler yanıp sönüyor ve donuyordu. Orada 3D hesabı JS'te yapılır,
 // her yüz ekrana düz (2B) bir üçgen olarak yerleştirilir, önde-arkada sırası da elle verilir.
+// Android telefonlarda da (dokunmatik, faresiz) aynı yöntem: 3D yol orada da kasıyordu.
 // Bilgisayarda denemek için adresin sonuna ?flat ekle.
 const FLAT = (() => {
   try {
     if (/[?&]flat\b/.test(location.search || '')) return true;
-    return typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-touch-callout', 'none');
+    if (typeof CSS !== 'undefined' && CSS.supports && CSS.supports('-webkit-touch-callout', 'none')) return true;
+    return matchMedia('(hover: none) and (pointer: coarse)').matches;
   } catch (e) { return false; }
 })();
+// "lite": telefonlarda ağır efektler kapalı (CSS'te .lite kuralları)
+if (FLAT) document.documentElement.classList.add('lite');
 const easeOutBack = t => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
 function makeDie(wrapEl, { decorate, boxFrac, perspective }) {
