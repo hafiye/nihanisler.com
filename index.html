@@ -231,6 +231,143 @@
   .page-foot .home-hint { margin-left: auto; }
   body.inner footer { opacity: 0; pointer-events: none; }
 
+  /* ---------- Tamagotchi ziyaretçi sayacı (ana sayfa, sağ alt) ---------- */
+  .tama-wrap { position: absolute; right: clamp(16px, 3vw, 32px); bottom: 14px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  @media (max-width: 860px) { .tama-wrap { position: static; flex-basis: 100%; order: -1; margin-bottom: 6px; } }
+  .tama { all: unset; cursor: pointer; display: block; position: relative; width: 96px; padding-top: 12px; -webkit-tap-highlight-color: transparent; }
+  .tama:focus-visible .tama-shell { outline: 2px solid var(--krem); outline-offset: 3px; }
+  /* anahtarlık halkası */
+  .tama-ring { position: absolute; left: 50%; top: 0; width: 18px; height: 18px; margin-left: -9px; border: 3px solid #cfc3cb; border-radius: 50%; box-sizing: border-box; }
+  .tama-shell {
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px;
+    width: 96px; height: 108px; padding-top: 18px; box-sizing: border-box;
+    border-radius: 50% 50% 46% 46% / 56% 56% 44% 44%;
+    background-color: var(--pembe);
+    background-image: var(--noise-face, none), radial-gradient(circle at 34% 26%, #ffd0dd 0%, #ff9dbb 38%, #e86f98 100%);
+    background-size: 180px 180px, 100% 100%; background-blend-mode: overlay, normal;
+    box-shadow: inset -4px -6px 10px rgba(120, 30, 70, .35), inset 3px 4px 6px rgba(255, 255, 255, .45), 0 6px 14px rgba(0, 0, 0, .3);
+    transition: transform .15s ease;
+  }
+  .tama:active .tama-shell { transform: scale(.96); }
+  .tama-lcd {
+    display: block; width: 64px; height: 48px; padding: 0; border-radius: 7px;
+    background: #d3dcbd; border: 3px solid #b85a80;
+    box-shadow: inset 1px 2px 3px rgba(0, 0, 0, .28);
+  }
+  .tama-lcd svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+  .tama-lcd .px { fill: #343829; }
+  .tama-lcd .ghost { fill: #343829; opacity: .09; }
+  .tama-btns { display: flex; gap: 7px; }
+  .tama-btns i { width: 9px; height: 9px; border-radius: 50%; background: #fbeff1; box-shadow: inset -1px -1px 2px rgba(120, 30, 70, .45); }
+  .tama-btns i:nth-child(2) { translate: 0 3px; }
+  .tama-cap { font-size: 11.5px; color: var(--ink-dim); letter-spacing: .03em; line-height: 1.2; }
+  footer a.tama-gb { font-size: 12px; line-height: 1.2; border-bottom-style: dashed; }
+
+  /* ---------- Ziyaretçi defteri (Hakkımda'nın altı) ---------- */
+  .guestbook { margin-top: 64px; scroll-margin-top: 110px; }
+  .guestbook h2 { font-family: var(--f-head); font-weight: 600; font-size: 28px; margin: 0 0 4px; }
+  .guestbook .sub { margin: 0 0 22px; color: var(--ink-dim); }
+  .gb-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
+  @media (max-width: 820px) { .gb-grid { grid-template-columns: minmax(0, 1fr); } }
+  /* Form: çizgili defter kâğıdı, üstünde bant */
+  .gb-paper {
+    position: relative; padding: 30px 24px 18px 34px; border-radius: 4px; rotate: -.6deg;
+    color: var(--komur); background-color: #fdf3ee;
+    background-image: linear-gradient(90deg, transparent 22px, rgba(255, 138, 174, .55) 22px 23.5px, transparent 23.5px),
+      repeating-linear-gradient(transparent 0 27px, rgba(102, 86, 176, .16) 27px 28px);
+    box-shadow: 0 16px 34px -14px rgba(0, 0, 0, .55);
+  }
+  .gb-paper::before { content: ""; position: absolute; top: -12px; left: 50%; width: 96px; height: 26px; margin-left: -48px; rotate: 2deg; background: rgba(255, 208, 221, .75); box-shadow: 0 1px 3px rgba(0, 0, 0, .15); }
+  .gb-paper .guestbooks___input-container { margin-bottom: 14px; }
+  .gb-paper label { display: block; font-family: var(--f-head); font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .gb-paper input, .gb-paper textarea {
+    width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; color: var(--komur);
+    background: rgba(255, 255, 255, .45); border: 0; border-bottom: 2px dashed rgba(64, 61, 68, .35); border-radius: 4px 4px 0 0; padding: 6px 8px;
+  }
+  .gb-paper textarea { resize: vertical; min-height: 96px; }
+  .gb-paper input:focus, .gb-paper textarea:focus { outline: none; border-bottom-color: var(--pembe); background: #fff; }
+  .gb-paper .btn { margin-top: 4px; }
+  .gb-paper .btn:disabled { opacity: .6; cursor: wait; }
+  #guestbooks___error-message:not(:empty) { margin-top: 10px; color: #b3264f; font-size: 14px; }
+  #guestbooks___success-message:not(:empty) { margin-top: 10px; color: #2f6b45; font-weight: 700; font-size: 14px; }
+  .gb-credit { display: block; text-align: right; margin-top: 12px; font-size: 11px; opacity: .6; }
+  .gb-credit a { color: inherit; }
+  /* Mesajlar */
+  .gb-messages h3 { font-family: var(--f-head); font-weight: 600; font-size: 18px; margin: 0 0 12px; }
+  #guestbooks___guestbook-messages-container { display: grid; gap: 12px; }
+  #guestbooks___guestbook-messages-container > p { margin: 0; color: var(--ink-dim); }
+  .guestbook-message { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--pembe); border-radius: 12px; padding: 12px 16px; }
+  .guestbook-message:nth-child(even) { rotate: .4deg; }
+  .guestbook-message:nth-child(odd) { rotate: -.3deg; }
+  .guestbook-message p { margin: 0 0 4px; }
+  .guestbook-message b { font-family: var(--f-head); font-weight: 600; }
+  .guestbook-message b a { color: var(--pembe); text-decoration: none; }
+  .guestbook-message small { color: var(--ink-dim); font-size: 12.5px; }
+  .guestbook-message blockquote { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .guestbook-message-reply { margin-left: 28px; border-left-color: var(--krem); }
+  #guestbooks___message-loading { margin-top: 10px; }
+  #guestbooks___message-load-status:empty { display: none; }
+  #guestbooks___message-load-status { margin: 0 0 8px; color: var(--ink-dim); font-size: 14px; }
+  #guestbooks___load-more { font-family: var(--f-head); font-size: 14px; background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  #guestbooks___load-more:hover { border-color: var(--pembe); color: var(--pembe); }
+  #guestbooks___load-more[hidden] { display: none; }
+  /* Hayvancık: piksel piksel yürür, zıplar; dokununca kalp çıkar */
+  .tama .walk { animation: tama-walk 9s step-end infinite; }
+  .tama .bob { animation: tama-bob 1s step-end infinite; }
+  .tama .blink { opacity: 0; animation: tama-blink 4.2s step-end infinite; }
+  .tama .heart { opacity: 0; }
+  .tama.happy .heart { opacity: 1; animation: tama-heart 1.2s step-end; }
+  .tama.happy .bob { animation: tama-jump 1.2s step-end; }
+  @keyframes tama-walk {
+    0% { transform: translate(0, 0); } 8% { transform: translate(2px, 0); } 16% { transform: translate(4px, 0); } 24% { transform: translate(6px, 0); }
+    32% { transform: translate(8px, 0); } 44% { transform: translate(6px, 0); } 52% { transform: translate(4px, 0); } 60% { transform: translate(2px, 0); }
+    68% { transform: translate(0, 0); } 76% { transform: translate(-2px, 0); } 84% { transform: translate(-4px, 0); } 92% { transform: translate(-2px, 0); }
+  }
+  @keyframes tama-bob { 0% { transform: translate(0, 0); } 50% { transform: translate(0, 1px); } }
+  @keyframes tama-blink { 0% { opacity: 0; } 92% { opacity: 1; } 97% { opacity: 0; } }
+  @keyframes tama-jump { 0% { transform: translate(0, -2px); } 16% { transform: translate(0, -4px); } 33% { transform: translate(0, -2px); } 50% { transform: translate(0, 0); } 66% { transform: translate(0, -2px); } 83% { transform: translate(0, 0); } }
+  @keyframes tama-heart { 0% { transform: translate(0, 0); } 25% { transform: translate(0, -1px); } 50% { transform: translate(0, -2px); } 75% { transform: translate(0, -3px); } }
+  /* İç sayfalarda görünmüyor: boşuna çalışmasın */
+  body.inner .tama * { animation-play-state: paused; }
+
+  /* ---------- 88×31 arkadaş site butonları ---------- */
+  /* Klasik 88×31 oranı, 1,5 kat büyük (132×46) */
+  .buttons88 { display: flex; flex-wrap: wrap; gap: 10px; }
+  .b88 {
+    width: 132px; height: 46px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-decoration: none; line-height: 1; overflow: hidden; position: relative; padding: 0 6px; white-space: nowrap;
+    font-family: var(--f-head); font-weight: 700; font-size: 13.5px; letter-spacing: .04em; text-transform: uppercase;
+    box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .55), inset -1px -1px 0 rgba(0, 0, 0, .5), 0 0 0 1px #1b181d;
+    transition: transform .12s, filter .12s;
+  }
+  .b88::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 1px, transparent 1px 2px); }
+  .b88-txt { display: flex; flex-direction: column; align-items: center; }
+  .b88.has-icon { flex-direction: row; gap: 6px; padding: 0 6px 0 5px; }
+  .b88 .b88-icon { width: 34px; height: 34px; flex: none; }
+  .b88 small { font-size: 9.5px; font-weight: 600; letter-spacing: .08em; opacity: .85; margin-top: 4px; }
+  .b88:hover, .b88:focus-visible { transform: translate(-1px, -1px); filter: brightness(1.12); outline: none; box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .55), inset -1px -1px 0 rgba(0, 0, 0, .5), 0 0 0 1px #1b181d, 2px 2px 0 var(--pembe); }
+  .b88 img { display: block; width: 132px; height: 46px; image-rendering: pixelated; }
+  .b88.img { padding: 0; box-shadow: 0 0 0 1px #1b181d; }
+  .b88.img::after { display: none; }
+  .b88.moon { background: linear-gradient(#17153a, #3d2f72); color: #f6e7b0; }
+  .b88.emre { background: linear-gradient(#2a2a2e, #101012); color: #f2f2f2; }
+  .b88.emre small { color: var(--pembe); }
+  .b88.glossa { background: linear-gradient(#fbf3e2, #e9dcc0); color: #2f3a2c; }
+  .b88.zin { background: linear-gradient(#5ff0ff, #00d7f0); color: #111; }
+
+  /* ---------- İmleç yıldızcıkları (sadece fareyle) ---------- */
+  .sparkles { position: fixed; inset: 0; pointer-events: none; z-index: 200; overflow: hidden; }
+  .sparkles i {
+    position: absolute; width: var(--sz); height: var(--sz); margin: calc(var(--sz) / -2) 0 0 calc(var(--sz) / -2);
+    background: var(--c);
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    animation: spark .9s ease-out forwards;
+  }
+  @keyframes spark {
+    from { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(.15); opacity: 0; }
+  }
+
   /* =========================================================
      İç sayfalar
      ========================================================= */
@@ -296,6 +433,8 @@
   .game-body { padding: 24px 26px 26px; display: flex; flex-direction: column; gap: 12px; }
   .game-meta { display: flex; gap: 8px; flex-wrap: wrap; }
   .game-body h2 { font-family: var(--f-head); font-weight: 700; font-size: clamp(28px, 3.2vw, 36px); margin: 0; line-height: 1.05; }
+  .game-body h2.with-logo { display: flex; align-items: center; gap: 12px; }
+  .game-logo { width: 52px; height: 52px; flex: none; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .3)); }
   .credit { font-size: 14px; color: var(--ink-dim); margin-top: -6px; }
   .game-body p { margin: 0; font-size: 16.5px; opacity: .9; }
   .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -509,6 +648,7 @@
   @media (prefers-reduced-motion: reduce) {
     .blob { animation: none; }
     .die-wrap, .game-card, .art { transition: none; }
+    .tama .walk, .tama .bob { animation: none; }
   }
 </style>
 </head>
@@ -565,6 +705,17 @@
   <a href="mailto:islernihan@gmail.com">islernihan@gmail.com</a>
   <a href="https://www.instagram.com/deliligemethiye/" target="_blank" rel="noopener">Instagram</a>
   <a href="https://www.linkedin.com/in/nihanisler/" target="_blank" rel="noopener">LinkedIn</a>
+  <div class="tama-wrap">
+    <button class="tama" id="tama" type="button">
+      <span class="tama-ring"></span>
+      <span class="tama-shell">
+        <span class="tama-lcd"><svg viewBox="0 0 32 24" aria-hidden="true"></svg></span>
+        <span class="tama-btns"><i></i><i></i><i></i></span>
+      </span>
+    </button>
+    <span class="tama-cap" aria-hidden="true" data-en="visitors">ziyaretçi</span>
+    <a class="tama-gb" id="gb-link" href="#about/defter" data-en="write in the guestbook ✎">ziyaretçi defterine yaz ✎</a>
+  </div>
 </footer>
 
 <script src="assets/art/art-data.js"></script>
@@ -979,7 +1130,9 @@ const GAMES = [
       ['z02.jpg', { tr: '"Uslu bi robot olursam bi gün ben de oynayabilir miyim?" diye soran katlamalı fanzin', en: 'A fold-out zine with a robot asking if it can play one day too' }],
       ['z03.jpg', { tr: "ICAF'ta Zinfirik Stüdyo masasında: Nian, Didar ve Burcu", en: 'The Zinfirik Stüdyo table at ICAF: Nian, Didar and Burcu' }],
     ],
+    logo: 'assets/games/zinfirik/logo-icon.svg',
     links: [
+      { label: 'zinfirik.com', href: 'https://zinfirik.com/' },
       { label: { tr: "Instagram'da @zinfirik", en: '@zinfirik on Instagram' }, href: 'https://www.instagram.com/zinfirik/', ghost: true },
     ],
   },
@@ -1215,6 +1368,21 @@ const CONTACT = [
   { label: 'Instagram', href: 'https://www.instagram.com/deliligemethiye/' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nihanisler/' },
 ];
+// Arkadaş siteler (Hakkımda sayfasının altında, 88×31 butonlar).
+// Kendi çizdiğin butonu kullanmak için 88×31 piksel bir PNG/GIF'i assets/buttons/ içine koy
+// ve satıra img: 'assets/buttons/dosya.png' ekle; img yoksa CSS ile çizilmiş buton görünür.
+const FRIENDS = [
+  // lang: büyük harfe çevirirken İngilizce kelimeler noktalı İ ile çıkmasın
+  { href: 'https://moonlitstudios.dev', name: 'Moonlit Studios', cls: 'moon', top: '☾ Moonlit', sub: 'studios', lang: 'en' },
+  { href: 'https://akdenizemre.com', name: 'Emre Akdeniz', cls: 'emre', top: 'Emre Akdeniz', sub: 'akdenizemre.com', lang: 'tr' },
+  { href: 'https://glossagame.com', name: 'Glossa', cls: 'glossa', top: 'Glossa', sub: 'daily word game', lang: 'en' },
+  { href: 'https://zinfirik.com/', name: 'Zinfirik Stüdyo', cls: 'zin', top: 'Zinfirik', sub: 'stüdyo', icon: 'assets/games/zinfirik/logo-icon.svg', lang: 'tr' },
+];
+const friendButtons = () => FRIENDS.map(f => {
+  const inner = f.img ? `<img src="${f.img}" alt="${esc(f.name)}" width="88" height="31">`
+    : `${f.icon ? `<img class="b88-icon" src="${f.icon}" alt="">` : ''}<span class="b88-txt">${esc(f.top)}<small>${esc(f.sub)}</small></span>`;
+  return `<a class="b88 ${f.img ? 'img' : f.cls}${f.icon ? ' has-icon' : ''}"${f.lang ? ` lang="${f.lang}"` : ''} href="${f.href}" target="_blank" rel="noopener" title="${esc(f.name)}">${inner}</a>`;
+}).join('');
 const contactLinks = () => CONTACT.map(c => `<a href="${c.href}"${c.href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}>${c.label}</a>`).join('');
 const pageFoot = () => `<div class="page-foot"><strong>${T(UI.contact)}</strong>${contactLinks()}<span class="home-hint">${T(UI.home)}</span></div>`;
 
@@ -1228,7 +1396,7 @@ function gamesHTML() {
           ${g.links.length ? `<div class="game-links">${g.links.map(l => `<a class="btn${l.ghost ? ' ghost' : ''}" href="${l.href}" target="_blank" rel="noopener">${T(l.label)}</a>`).join('')}</div>` : ''}
         </div>
         <div class="game-body">
-          <h2>${esc(g.name)}</h2>
+          <h2${g.logo ? ' class="with-logo"' : ''}>${g.logo ? `<img class="game-logo" src="${g.logo}" alt="" width="52" height="52">` : ''}${esc(g.name)}</h2>
           <div class="credit">${T(g.credit)}</div>
           <p>${T(g.text)}</p>
           ${g.awards ? `<ul class="awards">${g.awards.map(([a, c]) => `<li><b>${a}</b> · ${T(c)}</li>`).join('')}</ul>` : ''}
@@ -1344,6 +1512,8 @@ function aboutHTML() {
         <ul class="talks">${talks.map(t => talkLi(...t)).join('')}</ul>
         <h2>${T({ tr: 'Dersler', en: 'Teaching' })}</h2>
         <ul class="talks">${teaching.map(([yr, c, u]) => talkLi(yr, null, c, u)).join('')}</ul>
+        <h2>${T({ tr: 'Arkadaş siteler', en: 'Friends' })}</h2>
+        <div class="buttons88">${friendButtons()}</div>
         <h2>${T({ tr: 'Bana yazmaktan çekinme &lt;3', en: 'Feel free to contact me &lt;3' })}</h2>
         <div class="contact-links">${contactLinks()}</div>
       </div>
@@ -1356,8 +1526,72 @@ function aboutHTML() {
         <p class="sub">${T({ tr: 'Her yüzde benimle ilgili küçük bir bilgi var. Zara ya da düğmeye tıkla.', en: 'Each face hides a small fact about me. Click the die or the button.' })}</p>
         <div class="fact-out" id="fact-out">${factHTML()}</div>
       </div>
+    </section>
+    ${guestbookHTML()}`;
+}
+
+/* Ziyaretçi defteri (guestbooks.meadow.cafe, defter no. 6800). Form bu sayfada duruyor;
+   onların betiği formu bulup mesajları yüklüyor ve gönderiyor. Kimlikler (id) betiğin aradığı adlar. */
+const GB_ID = '6800';
+function guestbookHTML() {
+  return `
+    <section class="guestbook" id="defter">
+      <h2>${T({ tr: 'Ziyaretçi defteri', en: 'Guestbook' })}</h2>
+      <p class="sub">${T({ tr: 'Uğradığın için teşekkürler! Bir iz bırakmak ister misin?', en: 'Thanks for stopping by! Want to leave a mark?' })}</p>
+      <div class="gb-grid">
+        <div id="guestbooks___guestbook-form-container" class="gb-paper">
+          <form id="guestbooks___guestbook-form" action="https://guestbooks.meadow.cafe/guestbook/${GB_ID}/submit" method="post">
+            <div class="guestbooks___input-container">
+              <label for="gb-name">${T({ tr: 'Adın', en: 'Name' })}</label>
+              <input type="text" id="gb-name" name="name" required maxlength="200" autocomplete="nickname">
+            </div>
+            <div id="guestbooks___challenge-answer-container"></div>
+            <div class="guestbooks___input-container">
+              <label for="gb-text">${T({ tr: 'Mesajın', en: 'Message' })}</label>
+              <textarea id="gb-text" name="text" rows="4" required maxlength="2500"></textarea>
+            </div>
+            <div id="guestbooks___pow-status"></div>
+            <button type="submit" class="btn">${T({ tr: 'İmzala ✎', en: 'Sign ✎' })}</button>
+            <div id="guestbooks___error-message"></div>
+          </form>
+          <small class="gb-credit">Powered by <a href="https://guestbooks.meadow.cafe" target="_blank" rel="noopener">Guestbooks</a></small>
+        </div>
+        <div class="gb-messages">
+          <h3 id="guestbooks___guestbook-messages-header">${T({ tr: 'Bırakılan notlar', en: 'Notes left' })}</h3>
+          <div id="guestbooks___guestbook-messages-container"></div>
+        </div>
+      </div>
     </section>`;
 }
+// Betiğin kendi (İngilizce) yazıları
+const GB_TEXT = {
+  'Loading messages...': { tr: 'Notlar yükleniyor…', en: 'Loading notes…' },
+  'There are no messages on this guestbook.': { tr: 'Henüz kimse yazmamış. İlk sen ol!', en: 'No one has signed yet. Be the first!' },
+  'Load more messages': { tr: 'Daha fazla not', en: 'More notes' },
+  'Retry loading messages': { tr: 'Tekrar dene', en: 'Try again' },
+  'Could not load messages. Your displayed messages have been kept. Try again.': { tr: 'Notlar yüklenemedi, biraz sonra tekrar dene.', en: 'Could not load the notes, try again in a bit.' },
+  'Could not confirm whether your message was received. Check the guestbook before trying again.': { tr: 'Mesajın ulaştı mı emin olamadık. Tekrar göndermeden önce deftere bir bak.', en: 'Could not confirm your message arrived. Check the guestbook before sending again.' },
+  'Your message could not be submitted. Please try again.': { tr: 'Mesajın gönderilemedi, tekrar dener misin?', en: 'Your message could not be sent. Please try again.' },
+};
+function wireGuestbook() {
+  const box = document.getElementById('defter');
+  if (!box) return;
+  const fix = () => box.querySelectorAll('p, button, div[id^="guestbooks___"]').forEach(el => {
+    if (el.children.length) return;
+    const t = GB_TEXT[el.textContent.trim()];
+    if (t) el.textContent = T(t);
+  });
+  if (typeof MutationObserver === 'function') new MutationObserver(fix).observe(box, { childList: true, subtree: true, characterData: true });
+  // Betik her seferinde yeniden çalışsın: eski formu bırakıp bu yenisine bağlanır
+  const s = document.createElement('script');
+  s.src = `https://guestbooks.meadow.cafe/resources/js/embed_script/${GB_ID}/script.js`;
+  s.onload = s.onerror = () => s.remove();
+  document.body.appendChild(s);
+}
+const jumpToGuestbook = () => requestAnimationFrame(() => {
+  const el = document.getElementById('defter');
+  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+});
 function factHTML() {
   const n = state.fact;
   const btn = `<button class="btn" data-roll>${T(n ? { tr: 'Tekrar at', en: 'Roll again' } : { tr: 'Zarı at', en: 'Roll the die' })}</button>`;
@@ -1451,6 +1685,7 @@ function wirePage(key) {
     if (slot) slot.appendChild(miniWrap);
     miniWrap.setAttribute('aria-label', T({ tr: 'Zarı at', en: 'Roll the die' }));
     wireFactButton();
+    wireGuestbook();
   }
 }
 
@@ -1589,6 +1824,7 @@ function openPage(key, instant, sub = null) {
     state.post = key === 'writing' ? sub : null;
     renderPage(key);
     panel.scrollTop = 0; scrollTo(0, 0);
+    if (key === 'about' && sub === 'defter') jumpToGuestbook();
     document.body.classList.add('inner');
     placeDieInCorner(true);
     pushHash(key, state.post);
@@ -1604,6 +1840,7 @@ function switchPage(key, sub = null, push = true) {
   state.post = key === 'writing' ? sub : null;
   renderPage(key);
   panel.scrollTop = 0;
+  if (key === 'about' && sub === 'defter') jumpToGuestbook();
   if (push) pushHash(key, state.post);
 }
 
@@ -1663,6 +1900,100 @@ function buildNavs() {
 }
 
 /* =========================================================
+   Tamagotchi ziyaretçi sayacı
+   ========================================================= */
+// GoatCounter'da açtığın sitenin kodu: adresin nian.goatcounter.com ise buraya 'nian' yaz.
+// Boş kaldıkça sayaç "------" gösterir ve hiçbir yere bağlanmaz.
+const GOATCOUNTER = 'nian';
+const tama = document.getElementById('tama');
+const tamaSvg = tama.querySelector('svg');
+let visitors = null;
+// Piksel resimleri: X = yanan piksel
+const pxPath = (rows, ox, oy) => {
+  let d = '';
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) if (r[x] === 'X') d += `M${ox + x} ${oy + y}h1v1h-1z`; });
+  return d;
+};
+const DIGITS = {
+  0: ['XXX', 'X.X', 'X.X', 'X.X', 'XXX'], 1: ['.X.', 'XX.', '.X.', '.X.', 'XXX'], 2: ['XXX', '..X', 'XXX', 'X..', 'XXX'],
+  3: ['XXX', '..X', 'XXX', '..X', 'XXX'], 4: ['X.X', 'X.X', 'XXX', '..X', '..X'], 5: ['XXX', 'X..', 'XXX', '..X', 'XXX'],
+  6: ['XXX', 'X..', 'XXX', 'X.X', 'XXX'], 7: ['XXX', '..X', '..X', '..X', '..X'], 8: ['XXX', 'X.X', 'XXX', 'X.X', 'XXX'],
+  9: ['XXX', 'X.X', 'XXX', '..X', 'XXX'], '-': ['...', '...', 'XXX', '...', '...'],
+};
+const PET = [
+  '....X.....',
+  '...XXXX...',
+  '..XXXXXX..',
+  '.XXXXXXXX.',
+  '.XX.XX.XX.',
+  '.XXXXXXXX.',
+  '.XXX..XXX.',
+  '.XXXXXXXX.',
+  '.XXXXXXXX.',
+  '.X.X..X.X.',
+];
+const HEART = ['.X.X.', 'XXXXX', '.XXX.', '..X..'];
+function drawTama() {
+  const n = visitors == null ? '------' : String(visitors).padStart(6, '0');
+  const x0 = Math.floor((32 - (n.length * 4 - 1)) / 2);
+  let dig = '', ghost = '';
+  [...n].forEach((c, i) => { dig += pxPath(DIGITS[c] || DIGITS['-'], x0 + i * 4, 18); ghost += pxPath(DIGITS[8], x0 + i * 4, 18); });
+  tamaSvg.innerHTML =
+    `<path class="ghost" d="${ghost}"/><path class="px" d="${dig}"/><path class="px" d="M1 15h30v1H1z" opacity=".3"/>` +
+    `<g class="walk"><g class="bob"><path class="px" d="${pxPath(PET, 11, 5)}"/><path class="px blink" d="M14 9h1v1h-1zM17 9h1v1h-1z"/></g>` +
+    `<path class="px heart" d="${pxPath(HEART, 19, 3)}"/></g>`;
+  const label = visitors == null ? T({ tr: 'Ziyaretçi sayacı', en: 'Visitor counter' })
+    : `${T({ tr: 'Ziyaretçi sayısı', en: 'Visitors' })}: ${visitors.toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-GB')}`;
+  tama.setAttribute('aria-label', label);
+  tama.title = label;
+}
+let tamaTimer;
+tama.addEventListener('click', () => {
+  tama.classList.remove('happy'); void tama.offsetWidth;
+  tama.classList.add('happy');
+  clearTimeout(tamaTimer); tamaTimer = setTimeout(() => tama.classList.remove('happy'), 1250);
+});
+document.getElementById('gb-link').addEventListener('click', e => { e.preventDefault(); openPage('about', false, 'defter'); });
+if (/^[a-z0-9-]+$/i.test(GOATCOUNTER)) {
+  // Sayma betiği (çerez kullanmaz) + toplam sayıyı okuma
+  const gc = document.createElement('script');
+  gc.async = true; gc.src = 'https://gc.zgo.at/count.js';
+  gc.setAttribute('data-goatcounter', `https://${GOATCOUNTER}.goatcounter.com/count`);
+  (document.head || document.body).appendChild(gc);
+  if (typeof fetch === 'function') {
+    fetch(`https://${GOATCOUNTER}.goatcounter.com/counter/TOTAL.json`)
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => { const v = j ? parseInt(String(j.count).replace(/\D/g, ''), 10) : NaN; if (v >= 0) { visitors = v; drawTama(); } })
+      .catch(() => {});
+  }
+}
+
+/* İmleç yıldızcıkları: sadece fareyle, hareket azaltma açık değilse */
+if (!FLAT && !reduceMotion && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const layer = document.createElement('div');
+  layer.className = 'sparkles'; layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  const COLORS = ['#FF8AAE', '#FDE3DA', '#F27DB4', '#FFFFFF', '#FFD0DD'];
+  let lx = -99, ly = -99, lt = 0, live = 0;
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const now = performance.now(), dx = e.clientX - lx, dy = e.clientY - ly;
+    if (now - lt < 35 || dx * dx + dy * dy < 196 || live > 28) return;
+    lt = now; lx = e.clientX; ly = e.clientY;
+    const s = document.createElement('i');
+    s.style.left = lx + 'px'; s.style.top = ly + 'px';
+    s.style.setProperty('--sz', (7 + Math.random() * 8).toFixed(1) + 'px');
+    s.style.setProperty('--c', COLORS[Math.floor(Math.random() * COLORS.length)]);
+    s.style.setProperty('--dx', ((Math.random() - 0.5) * 30).toFixed(1) + 'px');
+    s.style.setProperty('--dy', (14 + Math.random() * 22).toFixed(1) + 'px');
+    s.style.setProperty('--rot', ((Math.random() - 0.5) * 300).toFixed(0) + 'deg');
+    s.addEventListener('animationend', () => { s.remove(); live--; });
+    live++;
+    layer.appendChild(s);
+  }, { passive: true });
+}
+
+/* =========================================================
    Dil ve prototip ayarları
    ========================================================= */
 const i18n = [...document.querySelectorAll('[data-en]')];
@@ -1674,6 +2005,7 @@ function setLang(l) {
   document.querySelectorAll('[data-lang-only]').forEach(el => { el.hidden = el.dataset.langOnly !== l; });
   document.querySelectorAll('button[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
   buildNavs();
+  drawTama();
   setHot(hot);
   if (current) renderPage(current);
   try { localStorage.setItem('nian-dil', l); } catch (e) {}
