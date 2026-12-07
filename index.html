@@ -2045,14 +2045,22 @@ addEventListener('resize', () => { layoutMain(); if (current) placeDieInCorner(t
     const c = document.createElement('canvas'); c.width = c.height = N;
     const g = c.getContext && c.getContext('2d');
     if (!g || typeof Image === 'undefined') return;
+    // Resim CSS'e kısa bir blob: adresiyle verilir. Eskiden ~200 bin karakterlik data: metniydi; zar dönerken
+    // her yüzün --l değeri değiştikçe tarayıcı o dev metni yeniden işliyor, zar yarı hızda dönüyordu.
+    const root = document.documentElement.style;
+    const setImg = name => new Promise(done => {
+      if (c.toBlob && window.URL && URL.createObjectURL) {
+        c.toBlob(b => { root.setProperty(name, `url(${b ? URL.createObjectURL(b) : c.toDataURL('image/png')})`); done(); }, 'image/png');
+      } else { root.setProperty(name, `url(${c.toDataURL('image/png')})`); done(); }
+    });
     const publish = d => {
-      const root = document.documentElement.style;
       g.putImageData(d, 0, 0);
-      root.setProperty('--noise', `url(${c.toDataURL('image/png')})`);
-      const fa = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--grain')) || 0.8) * 0.9;
-      for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] * fa;
-      g.putImageData(d, 0, 0);
-      root.setProperty('--noise-face', `url(${c.toDataURL('image/png')})`);
+      setImg('--noise').then(() => {
+        const fa = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--grain')) || 0.8) * 0.9;
+        for (let i = 3; i < d.data.length; i += 4) d.data[i] = d.data[i] * fa;
+        g.putImageData(d, 0, 0);
+        return setImg('--noise-face');
+      });
     };
     const fallback = () => { // SVG tuvale çizilemezse: benzer gri gürültü
       const d = g.createImageData(N, N);
